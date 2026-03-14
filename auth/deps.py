@@ -7,7 +7,7 @@ from database import get_db
 from models import User
 from auth.jwt import decode_access_token
 
-oauth2_scheme=OAuth2PasswordBearer(tokenUrl="auth/login")
+oauth2_scheme=OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
 def get_current_user(token:str=Depends(oauth2_scheme), db:Session=Depends(get_db)):
     try:
@@ -23,3 +23,7 @@ def get_current_user(token:str=Depends(oauth2_scheme), db:Session=Depends(get_db
         raise HTTPException(status_code=401,details="User not found")
     
     return user
+
+def admin_check(current_user:User=Depends(get_current_user)):
+    if current_user!="admin":
+        raise HTTPException(status_code=403,detail="admin required")

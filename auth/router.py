@@ -8,7 +8,7 @@ from auth.utils import hashpassword,verifypassword
 from auth.jwt import create_access_token
 
 
-router=APIRouter(prefix="/auth",tags=["auth"])
+router=APIRouter(prefix="/api/v1/auth",tags=["auth"])
 
 @router.post("/register",status_code=201)
 def register(user:UserCreate,db:Session=Depends(get_db)):

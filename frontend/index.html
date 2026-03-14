@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 40px;
+}
+
+h2 {
+    margin-top: 30px;
+}
+
+input {
+    padding: 8px;
+    margin: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+button {
+    padding: 8px 14px;
+    margin: 5px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+#task_list {
+    list-style: none;
+    padding: 0;
+}
+
+#task_list li {
+    background: white;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+#task_list button {
+    background: #dc2626;
+}
+
+</style>
+
+</head>
+<body>
+<h2>Register</h2>
+<input id="reg_email" placeholder="email">
+<input id="reg_username" placeholder="username">
+<input id="reg_password" placeholder="password">
+<button onclick="register()">Register</button>
+
+<h2>Login</h2>
+<input id="login_username" placeholder="username">
+<input id="login_password" placeholder="password">
+<button onclick="login()">Login</button>
+
+<h2>Create Task</h2>
+<input id="task_title" placeholder="title">
+<input id="task_content" placeholder="content">
+<button onclick="createTask()">Create</button>
+
+<h2>Tasks</h2>
+<button onclick="getTasks()">Load Tasks</button>
+
+<ul id="task_list"></ul>
+<script>
+let token=""
+
+async function register(){
+const res = await fetch("http://127.0.0.1:8000/api/v1/auth/register", {
+method: "POST",
+headers: {"Content-Type": "application/json"},
+body: JSON.stringify({
+email: document.getElementById("reg_email").value,
+username: document.getElementById("reg_username").value,
+password: document.getElementById("reg_password").value
+})
+})
+alert("registered sucessfully")
+}
+
+async function login(){
+    const formData= new URLSearchParams()
+    formData.append("username",document.getElementById("login_username").value)
+    formData.append("password",document.getElementById("login_password").value)
+    const res = await fetch("http://127.0.0.1:8000/api/v1/auth/login", {
+method: "POST",
+headers: {"Content-Type": "application/x-www-form-urlencoded"},
+body: formData
+})
+const data = await res.json()
+token = data.access_token
+alert("Logged in")
+}
+
+async function createTask() {
+
+await fetch("http://127.0.0.1:8000/api/v1/notes/", {
+method:"POST",
+headers:{
+"Content-Type": "application/json",
+"Authorization": "Bearer " + token
+},
+body: JSON.stringify({
+title: document.getElementById("task_title").value,
+content: document.getElementById("task_content").value
+})
+})
+
+getTasks()
+}
+async function getTasks(){
+    const res = await fetch("http://127.0.0.1:8000/api/v1/notes/", {
+headers: {
+"Authorization": "Bearer " + token
+}
+})
+const data = await res.json()
+console.log(data)
+
+const list = document.getElementById("task_list")
+list.innerHTML = ""
+
+data.forEach(task => {
+
+const li = document.createElement("li")
+li.innerText = task.title
+
+const del = document.createElement("button")
+del.innerText = "delete"
+del.onclick = () => deleteTask(task.id)
+
+li.appendChild(del)
+
+list.appendChild(li)
+
+})
+}
+async function deleteTask(id){
+
+await fetch("http://127.0.0.1:8000/api/v1/notes/" + id, {
+method: "DELETE",
+headers: {
+"Authorization": "Bearer " + token
+}
+})
+
+getTasks()
+}
+
+</script>
+
+
+</body>
+</html>

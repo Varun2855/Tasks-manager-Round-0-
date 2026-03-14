@@ -6,10 +6,10 @@ from database import get_db
 from models import Note,User
 from schemas import NoteCreate,NoteResponse,NoteUpdate
 from auth.deps import get_current_user
+from auth.deps import admin_check
 
 
-
-router=APIRouter(prefix="/notes",tags=["notes"])
+router=APIRouter(prefix="/api/v1/notes",tags=["notes"])
 
 
 @router.post("/",response_model=NoteResponse)
@@ -67,11 +67,11 @@ def update(
         db.refresh(note)
         return note
 
-@router.delete("/")
+@router.delete("/") #UPDATE users SET role='admin' WHERE username='something';
 def delete(
     id:int,
     db:Session=Depends(get_db),
-    current_user:User=Depends(get_current_user)
+    current_user:User=Depends(admin_check)
 ):
     note=(db.query(Note).filter(Note.id==id,Note.user_id==current_user.id).first())
     if not Note:

@@ -10,8 +10,8 @@ class User(Base):
     email=Column(String,unique=True,index=True,nullable=False)    
     username = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
-
-    notes=relationship("Note",back_populates="owner")
+    role=Column(String,default="user",nullable=False)
+    notes=relationship("Note",back_populates="owner",cascade="all,delete")
 
 class Note(Base):
     __tablename__="notes2"
